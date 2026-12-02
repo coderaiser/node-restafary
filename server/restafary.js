@@ -12,7 +12,7 @@ import {webToWin} from 'mellow';
 import * as ponse from 'ponse';
 import currify from 'currify';
 import {tryToCatch as _tryToCatch} from 'try-to-catch';
-import pipe from 'pipe-io';
+import {pipe} from 'pipe-io';
 import {contentType} from 'mime-types';
 import {fileTypeStream} from 'file-type';
 import {checkPath} from './check-path.js';

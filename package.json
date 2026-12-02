@@ -40,7 +40,7 @@
     "mellow": "^3.0.2",
     "mime-types": "^3.0.2",
     "patchfile": "^5.0.0",
-    "pipe-io": "^4.0.1",
+    "pipe-io": "^5.1.0",
     "ponse": "^8.0.2",
     "pullout": "^6.1.0",
     "redzip": "^4.6.1",

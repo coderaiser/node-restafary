@@ -54,7 +54,7 @@
     "@rspack/core": "^2.3.3",
     "daffy": "^1.0.3",
     "eslint": "^10.15.0",
-    "eslint-plugin-putout": "^31.5.0",
+    "eslint-plugin-putout": "^32.0.0",
     "express": "^5.3.0",
     "madrun": "^13.0.4",
     "mock-require": "^3.0.3",

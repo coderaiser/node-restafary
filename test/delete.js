@@ -93,3 +93,37 @@ test('restafary: delete: files: keep others', async (t) => {
     t.ok(existsSync(join(root, 'b')), 'should keep not listed file');
     t.end();
 });
+
+test('restafary: delete: files: should reject traversal outside root', async (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'restafary-'));
+    const outside = join(tmpdir(), `restafary-outside-${Math.random()}.txt`);
+    
+    writeFileSync(outside, 'secret');
+    
+    await request.delete('/fs?files', {
+        options: {
+            root,
+        },
+        body: JSON.stringify([`../${outside.slice(tmpdir().length + 1)}`]),
+    });
+    
+    t.ok(existsSync(outside), 'should not remove file outside root');
+    t.end();
+});
+
+test('restafary: delete: files: should reject absolute path', async (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'restafary-'));
+    const outside = join(tmpdir(), `restafary-outside-abs-${Math.random()}.txt`);
+    
+    writeFileSync(outside, 'secret');
+    
+    await request.delete('/fs?files', {
+        options: {
+            root,
+        },
+        body: JSON.stringify([outside]),
+    });
+    
+    t.ok(existsSync(outside), 'should not remove file outside root');
+    t.end();
+});

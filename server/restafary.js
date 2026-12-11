@@ -29,6 +29,23 @@ const isFn = (a) => typeof a === 'function';
 const WIN = process.platform === 'win32';
 const CWD = process.cwd();
 
+const DOWNLOAD_ONLY_MIME_TYPES = new Set([
+    'text/html',
+    'application/xhtml+xml',
+    'image/svg+xml',
+    'text/xml',
+    'application/xml',
+    'text/javascript',
+    'application/javascript',
+    'application/ecmascript',
+    'text/ecmascript',
+]);
+
+const isDownloadOnly = (mimeType) => {
+    const [type] = String(mimeType).split(';');
+    return DOWNLOAD_ONLY_MIME_TYPES.has(type.trim().toLowerCase());
+};
+
 const Fs = {
     get,
     put,
@@ -213,7 +230,11 @@ async function onFS(params, callback) {
         ponse.setHeader(p);
         p.response.setHeader('Content-Type', contentType);
         p.response.setHeader('Content-Length', contentLength);
-        
+        p.response.setHeader('X-Content-Type-Options', 'nosniff');
+
+        if (isDownloadOnly(contentType))
+            p.response.setHeader('Content-Disposition', 'attachment');
+
         if (method === 'HEAD')
             return p.response.end();
         

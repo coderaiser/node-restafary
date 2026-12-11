@@ -516,7 +516,62 @@ test('restafary: get: restafary.js', async (t) => {
             root: __dirname,
         },
     });
-    
+
     t.notMatch(body, 'Cannot GET', 'should not pass client file to next');
+    t.end();
+});
+
+test('restafary: get: security: html is not sniffable', async (t) => {
+    const {headers} = await request.get('/fs/fixture/index.html', {
+        options: {
+            root: __dirname,
+        },
+    });
+
+    t.equal(headers.get('x-content-type-options'), 'nosniff', 'should set X-Content-Type-Options: nosniff');
+    t.end();
+});
+
+test('restafary: get: security: html is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/fixture/index.html', {
+        options: {
+            root: __dirname,
+        },
+    });
+
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of html files served from fs');
+    t.end();
+});
+
+test('restafary: get: security: svg is not sniffable', async (t) => {
+    const {headers} = await request.get('/fs/fixture/evil.svg', {
+        options: {
+            root: __dirname,
+        },
+    });
+
+    t.equal(headers.get('x-content-type-options'), 'nosniff', 'should set X-Content-Type-Options: nosniff for svg');
+    t.end();
+});
+
+test('restafary: get: security: svg is forced to download', async (t) => {
+    const {headers} = await request.get('/fs/fixture/evil.svg', {
+        options: {
+            root: __dirname,
+        },
+    });
+
+    t.match(headers.get('content-disposition'), 'attachment', 'should force download of svg files served from fs');
+    t.end();
+});
+
+test('restafary: get: security: plain text is not forced to download', async (t) => {
+    const {headers} = await request.get('/fs/fixture/get-raw/hello.txt', {
+        options: {
+            root: __dirname,
+        },
+    });
+
+    t.notOk(headers.get('content-disposition'), 'should not force download of harmless text files');
     t.end();
 });

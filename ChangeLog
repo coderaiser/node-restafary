@@ -1,3 +1,8 @@
+2026.12.11, v13.1.5
+
+fix:
+- 67d726c restafary: X-Content-Type-Options
+
 2026.12.10, v13.1.4
 
 fix:

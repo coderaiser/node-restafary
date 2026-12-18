@@ -62,6 +62,21 @@ app.use(express.static(__dirname));
 server.listen(port, ip);
 ```
 
+### Custom deletion
+
+Pass a `remove` function to `restafary` to replace the default deletion
+operation. The middleware runs its usual validation before calling the function.
+For a single item, the function receives the resolved filesystem path as
+`remove(path)`. For `DELETE ?files`, it receives the resolved directory and
+the validated array of names as `remove(path, names)`.
+
+The middleware waits for the function to finish. A thrown error or rejected
+promise uses the normal DELETE error response. Omit the option for the default
+deletion behavior.
+
+The package exports `supportsRemoveHook` so callers can check that the
+installed version supports the option.
+
 ## License
 
 MIT

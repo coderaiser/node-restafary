@@ -24,12 +24,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Install Redrun
-        run: bun i redrun madrun -g --no-save
-      - name: Install
-        run: bun i -f --no-save
-      - name: Init Madrun
-        run: madrun --init
       - name: Test
         shell: bash
         env:

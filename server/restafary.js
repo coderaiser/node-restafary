@@ -6,6 +6,7 @@ import {
     extname,
     join,
     dirname,
+    normalize,
     sep,
 } from 'node:path';
 import {webToWin} from 'mellow';
@@ -161,16 +162,12 @@ async function onFS(params, callback) {
         ({root} = params);
     
     root = handleDotFolder(root, CWD);
-    const rootWin = root.replace('/', '\\');
     const pathOS = webToWin(name, root);
     const pathWeb = join(root, name);
     
-    const rootWithSep = root.endsWith(sep) ? root : root + sep;
-    const rootWinWithSep = rootWin.endsWith(sep) ? rootWin : rootWin + sep;
-    
-    const beyondRoot = WIN
-        ? pathWeb !== rootWin && !pathWeb.startsWith(rootWinWithSep)
-        : pathWeb !== root && !pathWeb.startsWith(rootWithSep);
+    const rootOS = normalize(root);
+    const rootWithSep = rootOS.endsWith(sep) ? rootOS : rootOS + sep;
+    const beyondRoot = pathWeb !== rootOS && !pathWeb.startsWith(rootWithSep);
     
     const {method} = p.request;
     

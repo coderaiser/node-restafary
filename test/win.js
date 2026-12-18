@@ -20,7 +20,7 @@ const importWin = async () => {
 
 test('restafary: win: path beyond root', async (t) => {
     const {request} = await importWin();
-    const {body} = await request.get('/fs/etc/passwd', {
+    const {body} = await request.get('/fs..%2f..%2fetc/passwd', {
         options: {
             root: '/tmp/root',
         },

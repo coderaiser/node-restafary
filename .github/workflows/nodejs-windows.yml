@@ -24,8 +24,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Install
+        run: bun i -f --no-save
       - name: Test
         shell: bash
         env:
           SUPERTAPE_TIMEOUT: 7000
-        run: tape '{client,server}/**/*.spec.js' 'test/*.js'
+        run: bunx supertape '{client,server}/**/*.spec.js' 'test/*.js'

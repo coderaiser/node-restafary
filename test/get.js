@@ -326,8 +326,51 @@ test('restafary: path traversal: zip: download', async (t) => {
     });
     
     const result = headers.get('Content-Disposition');
+    const expected = `attachment; filename="hello.txt"; filename*=UTF-8''hello.txt`;
     
-    t.equal(result, 'attachment');
+    t.equal(result, expected);
+    t.end();
+});
+
+test('restafary: get: download: plain text has filename', async (t) => {
+    const {headers} = await request.get('/fs/fixture/get-raw/hello.txt?download', {
+        options: {
+            root: __dirname,
+        },
+    });
+    
+    const result = headers.get('Content-Disposition');
+    const expected = `attachment; filename="hello.txt"; filename*=UTF-8''hello.txt`;
+    
+    t.equal(result, expected);
+    t.end();
+});
+
+test('restafary: get: download: svg keeps filename', async (t) => {
+    const {headers} = await request.get('/fs/fixture/evil.svg?download', {
+        options: {
+            root: __dirname,
+        },
+    });
+    
+    const result = headers.get('Content-Disposition');
+    const expected = `attachment; filename="evil.svg"; filename*=UTF-8''evil.svg`;
+    
+    t.equal(result, expected);
+    t.end();
+});
+
+test('restafary: get: download: html keeps filename', async (t) => {
+    const {headers} = await request.get('/fs/fixture/index.html?download', {
+        options: {
+            root: __dirname,
+        },
+    });
+    
+    const result = headers.get('Content-Disposition');
+    const expected = `attachment; filename="index.html"; filename*=UTF-8''index.html`;
+    
+    t.equal(result, expected);
     t.end();
 });
 

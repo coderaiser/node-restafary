@@ -229,7 +229,7 @@ async function onFS(params, callback) {
         p.response.setHeader('Content-Length', contentLength);
         p.response.setHeader('X-Content-Type-Options', 'nosniff');
 
-        if (isDownloadOnly(contentType))
+        if (isDownloadOnly(contentType) && !p.response.hasHeader('Content-Disposition'))
             p.response.setHeader('Content-Disposition', 'attachment');
 
         if (method === 'HEAD')

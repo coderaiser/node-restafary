@@ -28,7 +28,7 @@ jobs:
       - name: Install Redrun
         run: bun i redrun madrun -g --no-save
       - name: Install
-        run: yarn --no-lockfile
+        run: bun i -f --no-save
       - name: Init Madrun
         run: madrun --init
       - name: Lint

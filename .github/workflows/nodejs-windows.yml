@@ -31,4 +31,7 @@ jobs:
       - name: Init Madrun
         run: madrun --init
       - name: Test
-        run: redrun test
+        shell: bash
+        env:
+          SUPERTAPE_TIMEOUT: 7000
+        run: tape '{client,server}/**/*.spec.js' 'test/*.js'

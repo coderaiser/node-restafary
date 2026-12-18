@@ -1,3 +1,11 @@
+2026.12.18, v13.1.6
+
+fix:
+- 5f2b591 restafary: preserve absolute Windows root paths (#5)
+
+feature:
+- ec72c6a restafary: replace -> normalize
+
 2026.12.11, v13.1.5
 
 fix:

@@ -1,11 +1,9 @@
 import process from 'node:process';
 import {Readable} from 'node:stream';
-import {fileURLToPath} from 'node:url';
 import {
     basename,
     extname,
     join,
-    dirname,
     normalize,
     sep,
 } from 'node:path';
@@ -18,13 +16,13 @@ import {contentType} from 'mime-types';
 import {fileTypeStream} from 'file-type';
 import {checkPath} from './check-path.js';
 import {handleDotFolder} from './handle-dot-dir.js';
+import {isBeyondRoot} from './is-beyond-root.js';
 import {get} from './fs/get.js';
 import {put} from './fs/put.js';
 import {patch} from './fs/patch.js';
 import {remove} from './fs/remove.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const isUndefined = (a) => typeof a === 'undefined';
 const isFn = (a) => typeof a === 'function';
 const WIN = process.platform === 'win32';
@@ -44,7 +42,11 @@ const DOWNLOAD_ONLY_MIME_TYPES = new Set([
 
 const isDownloadOnly = (mimeType) => {
     const [type] = String(mimeType).split(';');
-    return DOWNLOAD_ONLY_MIME_TYPES.has(type.trim().toLowerCase());
+    return DOWNLOAD_ONLY_MIME_TYPES.has(
+        type
+            .trim()
+            .toLowerCase(),
+    );
 };
 
 const Fs = {
@@ -174,8 +176,18 @@ async function onFS(params, callback) {
     if (method === 'PUT' && !checkPath({name, root, win: WIN}))
         return callback(pathError, optionsDefaults);
     
+    const beyondError = Error('Path ' + pathWeb + ' beyond root ' + root + '!');
+    
     if (beyondRoot)
-        return callback(Error('Path ' + pathWeb + ' beyond root ' + root + '!'), optionsDefaults);
+        return callback(beyondError, optionsDefaults);
+    
+    const [linkError, beyondLink] = await tryToCatch(isBeyondRoot, pathOS, root);
+    
+    if (linkError)
+        return callback(linkError, optionsDefaults);
+    
+    if (beyondLink)
+        return callback(beyondError, optionsDefaults);
     
     switch(method) {
     case 'OPTIONS':
@@ -228,10 +240,10 @@ async function onFS(params, callback) {
         p.response.setHeader('Content-Type', contentType);
         p.response.setHeader('Content-Length', contentLength);
         p.response.setHeader('X-Content-Type-Options', 'nosniff');
-
+        
         if (isDownloadOnly(contentType) && !p.response.hasHeader('Content-Disposition'))
             p.response.setHeader('Content-Disposition', 'attachment');
-
+        
         if (method === 'HEAD')
             return p.response.end();
         

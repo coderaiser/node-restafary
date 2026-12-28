@@ -1,3 +1,9 @@
+2026.12.28, v13.1.8
+
+fix:
+- 1e48e87 symlink beyond root
+- dc997ac actions: windows: SUPERTAPE_TIMEOUT
+
 2026.12.18, v13.1.7
 
 fix:

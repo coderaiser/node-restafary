@@ -16,7 +16,7 @@ const isSafeName = (name) => {
 
 export const _isSafeName = isSafeName;
 
-export const remove = async (query, name, readStream) => {
+export const remove = async (query, name, readStream, {remove: removeFiles = flopRemove} = {}) => {
     check
         .type('name', name, 'string')
         .type('readStream', readStream, 'object')
@@ -25,14 +25,14 @@ export const remove = async (query, name, readStream) => {
         });
     
     if (query !== 'files')
-        return await flopRemove(name);
+        return await removeFiles(name);
     
     const files = await getBody(readStream);
     
     if (!Array.isArray(files) || !files.every(isSafeName))
         throw Error('"files" should contain only file names without path separators');
     
-    await flopRemove(name, files);
+    await removeFiles(name, files);
 };
 
 async function getBody(readStream) {

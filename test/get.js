@@ -145,6 +145,7 @@ test('restafary: get: body: mode', async (t) => {
 });
 
 test('restafary: get: sort by name', async (t) => {
+    const root = __dirname;
     const path = './';
     const files = [{
         name: '.readify.js',
@@ -175,7 +176,7 @@ test('restafary: get: sort by name', async (t) => {
     const read = stub().returns(stream);
     
     const {request} = serveOnce(restafary, {
-        root: '/',
+        root,
         read,
     });
     
@@ -183,7 +184,6 @@ test('restafary: get: sort by name', async (t) => {
     
     const order = 'asc';
     const sort = 'name';
-    const root = '/';
     
     t.calledWith(read, [
         webToWin('/bin', root), {
@@ -196,6 +196,7 @@ test('restafary: get: sort by name', async (t) => {
 });
 
 test('restafary: get: sort by size', async (t) => {
+    const root = __dirname;
     const path = '';
     const files = [];
     
@@ -214,7 +215,7 @@ test('restafary: get: sort by size', async (t) => {
     const read = stub().returns(stream);
     
     const {request} = serveOnce(restafary, {
-        root: '/',
+        root,
         read,
     });
     
@@ -222,7 +223,6 @@ test('restafary: get: sort by size', async (t) => {
     
     const order = 'asc';
     const sort = 'size';
-    const root = '/';
     
     t.calledWith(read, [
         webToWin('/bin', root), {
@@ -235,6 +235,7 @@ test('restafary: get: sort by size', async (t) => {
 });
 
 test('restafary: get: sort by order', async (t) => {
+    const root = __dirname;
     const path = '';
     const files = [];
     
@@ -253,7 +254,7 @@ test('restafary: get: sort by order', async (t) => {
     const read = stub().returns(stream);
     
     const {request} = serveOnce(restafary, {
-        root: '/',
+        root,
         read,
     });
     
@@ -261,7 +262,6 @@ test('restafary: get: sort by order', async (t) => {
     
     const sort = 'time';
     const order = 'desc';
-    const root = '/';
     
     t.calledWith(read, [
         webToWin('/bin', root), {

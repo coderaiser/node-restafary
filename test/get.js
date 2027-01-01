@@ -147,6 +147,7 @@ test('restafary: get: body: mode', async (t) => {
 test('restafary: get: sort by name', async (t) => {
     const root = __dirname;
     const path = './';
+    
     const files = [{
         name: '.readify.js',
         size: '3.46kb',

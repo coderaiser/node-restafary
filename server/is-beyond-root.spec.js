@@ -1,4 +1,5 @@
 import {join} from 'node:path';
+import process from 'node:process';
 import {tmpdir} from 'node:os';
 import {
     mkdirSync,
@@ -8,7 +9,8 @@ import {
     writeFileSync,
 } from 'node:fs';
 import {test} from 'supertape';
-import {isBeyondRoot} from './is-beyond-root.js';
+import {tryToCatch} from 'try-to-catch';
+import {_canonicalize, isBeyondRoot} from './is-beyond-root.js';
 
 const createTree = () => {
     const dir = mkdtempSync(join(tmpdir(), 'restafary-root-'));
@@ -33,6 +35,29 @@ const createTree = () => {
         }),
     };
 };
+
+test('restafary: canonicalize: missing filesystem root', async (t) => {
+    const realpath = async () => {
+        const error = Error('missing root');
+        
+        error.code = 'ENOENT';
+        throw error;
+    };
+    
+    const result = await _canonicalize('/', {
+        realpath,
+    });
+    
+    t.equal(result, '/');
+    t.end();
+});
+
+test('restafary: isBeyondRoot: invalid path error', async (t) => {
+    const [error] = await tryToCatch(isBeyondRoot, '\0', process.cwd());
+    
+    t.ok(error);
+    t.end();
+});
 
 test('restafary: isBeyondRoot: symlink to file beyond root', async (t) => {
     const tree = createTree();

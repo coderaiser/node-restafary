@@ -40,7 +40,7 @@ test('restafary: path traversal beyond root', async (t) => {
 });
 
 test('restafary: path traversal', async (t) => {
-    const {body} = await request.get('/fs/bin', {
+    const {body} = await request.get('/fs/', {
         options: {
             root: '/',
         },
@@ -53,9 +53,9 @@ test('restafary: path traversal', async (t) => {
 });
 
 test('restafary: path traversal, not default root', async (t) => {
-    const {body} = await request.get('/fs/local', {
+    const {body} = await request.get('/fs/fixture', {
         options: {
-            root: '/usr',
+            root: __dirname,
         },
     });
     
@@ -399,6 +399,28 @@ test('restafary: get: content type: no extension', async (t) => {
     t.end();
 });
 
+test('restafary: get: content type: unknown file', async (t) => {
+    const stream = Readable.from('unknown content');
+    
+    assign(stream, {
+        type: 'unknown',
+        contentLength: Buffer.byteLength('unknown content'),
+    });
+    
+    const read = stub().returns(stream);
+    
+    const {request} = serveOnce(restafary, {
+        root: __dirname,
+        read,
+    });
+    
+    const {headers} = await request.get('/fs/fixture/unknown');
+    const result = headers.get('content-type');
+    
+    t.match(result, 'text/plain');
+    t.end();
+});
+
 test('restafary: get: file: content length', async (t) => {
     const {headers} = await request.get('/fs/fixture/index.html');
     const contentType = headers.get('Content-Length');
@@ -544,7 +566,7 @@ test('restafary: get: content type: detect error', async (t) => {
     let count = 0;
     
     const tryToCatch = async (fn, ...args) => {
-        if (++count === 2)
+        if (++count === 3)
             return [
                 Error('type error'),
             ];

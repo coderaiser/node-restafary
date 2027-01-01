@@ -13,8 +13,11 @@ const MISSING = [
     'ENOTDIR',
 ];
 
-const canonicalize = async (name) => {
-    const [error, real] = await tryToCatch(realpath, name);
+const canonicalize = async (name, fileSystem = {
+    readlink,
+    realpath,
+}) => {
+    const [error, real] = await tryToCatch(fileSystem.realpath, name);
     
     if (!error)
         return real;
@@ -27,14 +30,16 @@ const canonicalize = async (name) => {
     if (parent === name)
         return name;
     
-    const realParent = await canonicalize(parent);
-    const [linkError, target] = await tryToCatch(readlink, name);
+    const realParent = await canonicalize(parent, fileSystem);
+    const [linkError, target] = await tryToCatch(fileSystem.readlink, name);
     
     if (!linkError)
-        return await canonicalize(resolve(realParent, target));
+        return await canonicalize(resolve(realParent, target), fileSystem);
     
     return join(realParent, basename(name));
 };
+
+export const _canonicalize = canonicalize;
 
 export const isBeyondRoot = async (name, root) => {
     const realName = await canonicalize(name);

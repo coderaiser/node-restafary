@@ -42,6 +42,7 @@ const DOWNLOAD_ONLY_MIME_TYPES = new Set([
 
 const isDownloadOnly = (mimeType) => {
     const [type] = String(mimeType).split(';');
+    
     return DOWNLOAD_ONLY_MIME_TYPES.has(
         type
             .trim()

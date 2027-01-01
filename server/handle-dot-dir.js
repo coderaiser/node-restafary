@@ -1,4 +1,8 @@
-import {isAbsolute, join, normalize} from 'node:path';
+import {
+    isAbsolute,
+    join,
+    normalize,
+} from 'node:path';
 
 export const handleDotFolder = (root, cwd) => {
     if (root.startsWith('./')) {
@@ -14,6 +18,6 @@ export const handleDotFolder = (root, cwd) => {
     
     if (isAbsolute(root))
         return normalize(root);
-
+    
     return join(cwd, root);
 };

@@ -1,4 +1,8 @@
-import {join, resolve, sep} from 'node:path';
+import {
+    join,
+    resolve,
+    sep,
+} from 'node:path';
 import {test} from 'supertape';
 import {handleDotFolder} from './handle-dot-dir.js';
 
@@ -42,7 +46,7 @@ test('restafary: handle-dot-dir: absolute root', (t) => {
     const cwd = resolve('hello');
     const root = resolve('files');
     const result = handleDotFolder(root, cwd);
-
+    
     t.equal(result, root);
     t.end();
 });
@@ -51,7 +55,7 @@ test('restafary: handle-dot-dir: absolute root with forward slashes', (t) => {
     const cwd = resolve('hello');
     const root = resolve('files');
     const result = handleDotFolder(root.replaceAll(sep, '/'), cwd);
-
+    
     t.equal(result, root);
     t.end();
 });
@@ -59,7 +63,7 @@ test('restafary: handle-dot-dir: absolute root with forward slashes', (t) => {
 test('restafary: handle-dot-dir: filesystem root', (t) => {
     const cwd = resolve('hello');
     const result = handleDotFolder('/', cwd);
-
+    
     t.equal(result, '/');
     t.end();
 });

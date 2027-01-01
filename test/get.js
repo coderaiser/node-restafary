@@ -1,7 +1,6 @@
 import {Buffer} from 'node:buffer';
 import {Readable} from 'node:stream';
-import {fileURLToPath} from 'node:url';
-import {dirname, normalize} from 'node:path';
+import {normalize} from 'node:path';
 import {createRequire} from 'node:module';
 import {test, stub} from 'supertape';
 import {tryCatch} from 'try-catch';
@@ -9,8 +8,7 @@ import {serveOnce} from 'serve-once';
 import {webToWin} from 'mellow';
 import {restafary} from '../server/restafary.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const require = createRequire(import.meta.url);
 
 const fixture = {
@@ -187,11 +185,13 @@ test('restafary: get: sort by name', async (t) => {
     const sort = 'name';
     const root = '/';
     
-    t.calledWith(read, [webToWin('/bin', root), {
-        sort,
-        order,
-        root,
-    }], 'should call readify with sort "name"');
+    t.calledWith(read, [
+        webToWin('/bin', root), {
+            sort,
+            order,
+            root,
+        },
+    ], 'should call readify with sort "name"');
     t.end();
 });
 
@@ -224,11 +224,13 @@ test('restafary: get: sort by size', async (t) => {
     const sort = 'size';
     const root = '/';
     
-    t.calledWith(read, [webToWin('/bin', root), {
-        sort,
-        order,
-        root,
-    }], 'should call readify with sort "size"');
+    t.calledWith(read, [
+        webToWin('/bin', root), {
+            sort,
+            order,
+            root,
+        },
+    ], 'should call readify with sort "size"');
     t.end();
 });
 
@@ -261,11 +263,13 @@ test('restafary: get: sort by order', async (t) => {
     const order = 'desc';
     const root = '/';
     
-    t.calledWith(read, [webToWin('/bin', root), {
-        sort,
-        order,
-        root,
-    }], 'should call readify with sort and order');
+    t.calledWith(read, [
+        webToWin('/bin', root), {
+            sort,
+            order,
+            root,
+        },
+    ], 'should call readify with sort and order');
     t.end();
 });
 
@@ -565,7 +569,7 @@ test('restafary: get: restafary.js', async (t) => {
             root: __dirname,
         },
     });
-
+    
     t.notMatch(body, 'Cannot GET', 'should not pass client file to next');
     t.end();
 });
@@ -576,7 +580,7 @@ test('restafary: get: security: html is not sniffable', async (t) => {
             root: __dirname,
         },
     });
-
+    
     t.equal(headers.get('x-content-type-options'), 'nosniff', 'should set X-Content-Type-Options: nosniff');
     t.end();
 });
@@ -587,7 +591,7 @@ test('restafary: get: security: html is forced to download', async (t) => {
             root: __dirname,
         },
     });
-
+    
     t.match(headers.get('content-disposition'), 'attachment', 'should force download of html files served from fs');
     t.end();
 });
@@ -598,7 +602,7 @@ test('restafary: get: security: svg is not sniffable', async (t) => {
             root: __dirname,
         },
     });
-
+    
     t.equal(headers.get('x-content-type-options'), 'nosniff', 'should set X-Content-Type-Options: nosniff for svg');
     t.end();
 });
@@ -609,7 +613,7 @@ test('restafary: get: security: svg is forced to download', async (t) => {
             root: __dirname,
         },
     });
-
+    
     t.match(headers.get('content-disposition'), 'attachment', 'should force download of svg files served from fs');
     t.end();
 });
@@ -620,7 +624,7 @@ test('restafary: get: security: plain text is not forced to download', async (t)
             root: __dirname,
         },
     });
-
+    
     t.notOk(headers.get('content-disposition'), 'should not force download of harmless text files');
     t.end();
 });

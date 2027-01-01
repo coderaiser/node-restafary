@@ -1,14 +1,12 @@
 import {Readable} from 'node:stream';
 import {createGzip} from 'node:zlib';
-import {join, dirname} from 'node:path';
+import {join} from 'node:path';
 import {readFileSync, writeFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import {test} from 'supertape';
 import {serveOnce} from 'serve-once';
 import {restafary} from '../server/restafary.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 const {request} = serveOnce(restafary, {
     root: __dirname,

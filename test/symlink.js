@@ -38,6 +38,7 @@ test('restafary: symlink beyond root: get', async (t) => {
         secret,
         remove,
     } = createTree();
+    
     const {status} = await request.get('/fs/escape.txt', {
         options: {
             root,
@@ -61,6 +62,7 @@ test('restafary: symlink beyond root: put', async (t) => {
         secret,
         remove,
     } = createTree();
+    
     const {status} = await request.put('/fs/escape.txt', {
         options: {
             root,
@@ -84,6 +86,7 @@ test('restafary: symlink beyond root: delete', async (t) => {
         secret,
         remove,
     } = createTree();
+    
     const {status} = await request.delete('/fs/escape.txt', {
         options: {
             root,

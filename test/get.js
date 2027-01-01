@@ -1,11 +1,12 @@
 import {Buffer} from 'node:buffer';
 import {Readable} from 'node:stream';
 import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
+import {dirname, normalize} from 'node:path';
 import {createRequire} from 'node:module';
 import {test, stub} from 'supertape';
 import {tryCatch} from 'try-catch';
 import {serveOnce} from 'serve-once';
+import {webToWin} from 'mellow';
 import {restafary} from '../server/restafary.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -34,7 +35,9 @@ test('restafary: path traversal beyond root', async (t) => {
         },
     });
     
-    t.equal(body, 'Path /etc/passwd beyond root /tmp!', 'should return beyond root message');
+    const expected = `Path ${normalize('/etc/passwd')} beyond root ${normalize(root)}!`;
+    
+    t.equal(body, expected, 'should return beyond root message');
     t.end();
 });
 
@@ -184,7 +187,7 @@ test('restafary: get: sort by name', async (t) => {
     const sort = 'name';
     const root = '/';
     
-    t.calledWith(read, ['/bin', {
+    t.calledWith(read, [webToWin('/bin', root), {
         sort,
         order,
         root,
@@ -221,7 +224,7 @@ test('restafary: get: sort by size', async (t) => {
     const sort = 'size';
     const root = '/';
     
-    t.calledWith(read, ['/bin', {
+    t.calledWith(read, [webToWin('/bin', root), {
         sort,
         order,
         root,
@@ -258,7 +261,7 @@ test('restafary: get: sort by order', async (t) => {
     const order = 'desc';
     const root = '/';
     
-    t.calledWith(read, ['/bin', {
+    t.calledWith(read, [webToWin('/bin', root), {
         sort,
         order,
         root,
@@ -515,7 +518,10 @@ test('restafary: path traversal: sibling directory', async (t) => {
         },
     });
     
-    t.equal(body, 'Path /tmp/root-sibling/secret.txt beyond root /tmp/root!', 'should reject sibling path that starts with root name');
+    const name = normalize('/tmp/root-sibling/secret.txt');
+    const expected = `Path ${name} beyond root ${normalize(root)}!`;
+    
+    t.equal(body, expected, 'should reject sibling path that starts with root name');
     t.end();
 });
 

@@ -16,6 +16,8 @@ jobs:
           - 26.x
           - ">= 27.0.0-alpha.0 <= 27.x"
     steps:
+      - name: Disable CRLF
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
